@@ -1,17 +1,39 @@
-# Daily Planner App
-Productivity boosting app with appropriate combination of time management and time tracking.\
-Support for Google Calendar API which lets users connect their google calendars and import them into their schedule.
+# DailyPlanner
 
-## Designed using Figma
-## Screens
-### Sign-in Screen
-<img src="/design_snapshots/SignIn.png" alt="SignIn.png" style="width: 200px;" />
+A Flutter-based productivity app that combines time planning and time tracking — helping you reclaim your day and analyse how you spend your time across projects and tasks.
 
-### Choose Calendar Screen
-<img src="/design_snapshots/ChooseCalendar.png" alt="ChooseCalendar.png" style="width: 200px;"/>
+## Features
+- Google Sign-In authentication
+- Google Calendar sync — import calendars and events
+- Plan your day with an organised task view
+- Track time spent on projects and tasks *(coming soon)*
+- Analyse and reclaim your time *(coming soon)*
 
-### Tasklist Screen
-<img src="/design_snapshots/Tasklist.png" alt="Tasklist.png" style="width: 200px;"/>
+## Getting Started
 
+### Prerequisites
+- Flutter SDK (>=3.0.0)
+- Android Studio / VS Code
+- A Google Cloud project with the Google Calendar API enabled
 
-#### App under development, pushing feature updates regularly.
+### Setup
+1. Clone the repository
+2. Run `flutter pub get`
+3. Configure your Google Cloud project credentials
+4. Run `flutter run`
+
+### Development Setup
+Install the pre-commit hook to run `flutter analyze` before each commit:
+```bash
+bash scripts/setup.sh
+```
+
+## CI
+<!-- TODO: add badge once repo is on GitHub Actions -->
+This project uses GitHub Actions to run lint checks and build verification on every push to `master` and on all pull requests.
+
+## License
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+---
+Under active development.

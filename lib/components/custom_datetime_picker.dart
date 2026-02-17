@@ -1,22 +1,21 @@
-import 'package:flutter_datetime_picker/flutter_datetime_picker.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 
 class CustomPicker extends CommonPickerModel {
   String digits(int value, int length) {
-    return '$value'.padLeft(length, "0");
+    return '$value'.padLeft(length, '0');
   }
 
-  CustomPicker({DateTime currentTime, LocaleType locale})
-      : super(locale: locale) {
+  CustomPicker({DateTime? currentTime, super.locale}) {
     this.currentTime = currentTime ?? DateTime.now();
-    this.setLeftIndex(this.currentTime.hour);
-    this.setMiddleIndex(this.currentTime.minute);
-    this.setRightIndex(this.currentTime.second);
+    setLeftIndex(this.currentTime.hour);
+    setMiddleIndex(this.currentTime.minute);
+    setRightIndex(this.currentTime.second);
   }
 
   @override
   String leftStringAtIndex(int index) {
     if (index >= 0 && index < 24) {
-      return this.digits(index, 2);
+      return digits(index, 2);
     } else {
       return '';
     }
@@ -25,7 +24,7 @@ class CustomPicker extends CommonPickerModel {
   @override
   String middleStringAtIndex(int index) {
     if (index >= 0 && index < 60) {
-      return this.digits(index, 2);
+      return digits(index, 2);
     } else {
       return '';
     }
@@ -34,7 +33,7 @@ class CustomPicker extends CommonPickerModel {
   @override
   String rightStringAtIndex(int index) {
     if (index >= 0 && index < 60) {
-      return this.digits(index, 2);
+      return digits(index, 2);
     } else {
       return '';
     }
@@ -42,12 +41,12 @@ class CustomPicker extends CommonPickerModel {
 
   @override
   String leftDivider() {
-    return "|";
+    return '|';
   }
 
   @override
   String rightDivider() {
-    return "|";
+    return '|';
   }
 
   @override
@@ -62,15 +61,15 @@ class CustomPicker extends CommonPickerModel {
             currentTime.year,
             currentTime.month,
             currentTime.day,
-            this.currentLeftIndex(),
-            this.currentMiddleIndex(),
-            this.currentRightIndex())
+            currentLeftIndex(),
+            currentMiddleIndex(),
+            currentRightIndex())
         : DateTime(
             currentTime.year,
             currentTime.month,
             currentTime.day,
-            this.currentLeftIndex(),
-            this.currentMiddleIndex(),
-            this.currentRightIndex());
+            currentLeftIndex(),
+            currentMiddleIndex(),
+            currentRightIndex());
   }
 }

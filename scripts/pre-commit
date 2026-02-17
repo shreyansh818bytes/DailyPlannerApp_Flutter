@@ -1,0 +1,11 @@
+#!/bin/sh
+
+echo "Running flutter analyze..."
+flutter analyze
+
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "flutter analyze found issues. Commit rejected."
+  echo "Fix the issues above and try again."
+  exit 1
+fi
