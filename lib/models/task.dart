@@ -1,3 +1,4 @@
+import 'package:daily_planner_app/models/task_creator.dart';
 import 'package:googleapis/calendar/v3.dart';
 
 class TaskModel {
@@ -13,90 +14,32 @@ class TaskModel {
   DateTime updatedAt;
 
   TaskModel({
-    this.id,
-    this.title,
-    this.description,
-    this.categoryName,
-    this.colorInt,
-    this.createdAt,
-    this.creator,
-    this.startTime,
-    this.endTime,
-    this.updatedAt,
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.categoryName,
+    required this.colorInt,
+    required this.createdAt,
+    required this.creator,
+    required this.startTime,
+    required this.endTime,
+    required this.updatedAt,
   });
 
   factory TaskModel.fromEventsItem(
       Event eventsItem, int colorInt, String calendarName,
-      [DateTime startTime, DateTime endTime]) {
+      [DateTime? startTime, DateTime? endTime]) {
     return TaskModel(
-      id: eventsItem.id,
-      title: eventsItem.summary,
-      description: eventsItem.description,
+      id: eventsItem.id ?? '',
+      title: eventsItem.summary ?? '',
+      description: eventsItem.description ?? '',
       categoryName: calendarName,
       colorInt: colorInt,
-      createdAt: eventsItem.created,
+      createdAt: eventsItem.created ?? DateTime.now(),
       creator: TaskCreatorModel.fromAPIResponseMap(eventsItem.creator),
-      startTime: startTime ?? eventsItem.start.dateTime,
-      endTime: endTime ?? eventsItem.end.dateTime,
-      updatedAt: eventsItem.updated,
+      startTime: startTime ?? eventsItem.start?.dateTime ?? DateTime.now(),
+      endTime: endTime ?? eventsItem.end?.dateTime ?? DateTime.now(),
+      updatedAt: eventsItem.updated ?? DateTime.now(),
     );
-  }
-}
-
-class TaskCreatorModel {
-  String id;
-  String email;
-  String name;
-
-  TaskCreatorModel({this.id, this.email, this.name});
-
-  factory TaskCreatorModel.fromAPIResponseMap(EventCreator eventCreator) {
-    return TaskCreatorModel(
-      id: eventCreator.id,
-      email: eventCreator.email,
-      name: eventCreator.displayName,
-    );
-  }
-}
-
-class Interval {
-  DateTime start;
-  DateTime end;
-
-  Interval({this.start, this.end});
-
-  bool isOverlapping(DateTime taskStartTime, DateTime taskEndTime) =>
-      (this.start.isBefore(taskEndTime) ||
-          this.start.isAtSameMomentAs(taskEndTime)) &&
-      (this.end.isAfter(taskStartTime) ||
-          this.end.isAtSameMomentAs(taskStartTime));
-}
-
-class TaskIntervalMapping {
-  Map<Interval, List<TaskModel>> map = {};
-
-  TaskIntervalMapping({this.map});
-
-  factory TaskIntervalMapping.fromDateTimeList(List<DateTime> dateTimeList) {
-    Map<Interval, List<TaskModel>> map = {};
-
-    for (int index = 0; index < dateTimeList.length - 1; index++) {
-      map[Interval(start: dateTimeList[index], end: dateTimeList[index + 1])] =
-          [];
-    }
-
-    return TaskIntervalMapping(map: map);
-  }
-
-  void populate(List<TaskModel> taskList) {
-    List<Interval> intervalList = this.map.keys.toList();
-    for (TaskModel task in taskList) {
-      for (Interval interval in intervalList) {
-        if (interval.isOverlapping(task.startTime, task.endTime)) {
-          print(task);
-          this.map[interval].add(task);
-        }
-      }
-    }
   }
 }

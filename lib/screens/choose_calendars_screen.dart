@@ -1,22 +1,24 @@
 import 'package:daily_planner_app/components/calendar_item.dart';
 import 'package:daily_planner_app/global.dart';
-import 'package:daily_planner_app/helper/google_api_handler.dart';
-import 'package:daily_planner_app/helper/size_config.dart';
+import 'package:daily_planner_app/services/google_api_handler.dart';
+import 'package:daily_planner_app/utils/size_config.dart';
 import 'package:daily_planner_app/models/calendar.dart';
+import 'package:daily_planner_app/components/loading_spinner.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/painting.dart';
 import 'package:scroll_snap_list/scroll_snap_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChooseCalendarsScreen extends StatefulWidget {
+  const ChooseCalendarsScreen({super.key});
+
   @override
-  State createState() => _ChooseCalendarScreenState();
+  State createState() => _ChooseCalendarsScreenState();
 }
 
-class _ChooseCalendarScreenState extends State<ChooseCalendarsScreen> {
-  List<CalendarModel> _calendarList;
-  List<bool> _selectedCalendarList = [];
-  List<CalendarItem> _calendarItemList = [];
+class _ChooseCalendarsScreenState extends State<ChooseCalendarsScreen> {
+  List<CalendarModel> _calendarList = [];
+  final List<bool> _selectedCalendarList = [];
+  final List<CalendarItem> _calendarItemList = [];
   bool _isContextLoading = true;
   bool _isDoneLoading = false;
 
@@ -34,7 +36,7 @@ class _ChooseCalendarScreenState extends State<ChooseCalendarsScreen> {
   }
 
   void _generateCalendarItemList() {
-    for (CalendarModel calendar in _calendarList) {
+    for (final CalendarModel calendar in _calendarList) {
       _calendarItemList.add(CalendarItem(
         calendar: calendar,
         isSelected: false,
@@ -52,10 +54,10 @@ class _ChooseCalendarScreenState extends State<ChooseCalendarsScreen> {
     setState(() {
       _isDoneLoading = true;
     });
-    List<String> stringCalendarList = [];
+    final List<String> stringCalendarList = [];
 
     int index = 0;
-    for (bool flag in _selectedCalendarList) {
+    for (final bool flag in _selectedCalendarList) {
       if (flag) {
         stringCalendarList.add(_calendarList[index].toString());
       }
@@ -67,7 +69,7 @@ class _ChooseCalendarScreenState extends State<ChooseCalendarsScreen> {
     prefs.setStringList('calendarList', stringCalendarList);
 
     // Navigate to home screen.
-    navigatorKey.currentState.pushReplacementNamed('/home');
+    navigatorKey.currentState?.pushReplacementNamed('/home');
   }
 
   @override
@@ -75,71 +77,52 @@ class _ChooseCalendarScreenState extends State<ChooseCalendarsScreen> {
     return Scaffold(
       body: Center(
         child: _isContextLoading
-            ? SizedBox(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.grey),
-                  strokeWidth: 6.0,
-                ),
-                height: 80.0,
-                width: 80.0,
-              )
-            : Container(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      height: 0.55 * SizeConfig.screenHeight,
-                      child: ScrollSnapList(
-                        scrollDirection: Axis.horizontal,
-                        shrinkWrap: true,
-                        onItemFocus: (value) {},
-                        itemSize: 20 + (0.75 * SizeConfig.screenWidth),
-                        itemCount: _calendarList.length,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            child: CalendarItem(
-                              calendar: _calendarList[index],
-                              isSelected: _selectedCalendarList[index],
-                              changeSelected: (bool value) {
-                                _selectedCalendarList[index] = value;
-                              },
-                              key: Key(_calendarList[index].id.toString()),
-                            ),
-                          );
-                        },
-                      ),
+            ? const LoadingSpinner()
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: 0.55 * SizeConfig.screenHeight,
+                    child: ScrollSnapList(
+                      onItemFocus: (value) {},
+                      itemSize: 20 + (0.75 * SizeConfig.screenWidth),
+                      itemCount: _calendarList.length,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: CalendarItem(
+                            calendar: _calendarList[index],
+                            isSelected: _selectedCalendarList[index],
+                            changeSelected: (bool value) {
+                              _selectedCalendarList[index] = value;
+                            },
+                            key: Key(_calendarList[index].id.toString()),
+                          ),
+                        );
+                      },
                     ),
-                    SizedBox(
-                      height: 50.0,
-                    ),
-                    (_isDoneLoading
-                        ? SizedBox(
-                            child: CircularProgressIndicator(
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.grey),
-                              strokeWidth: 6.0,
-                            ),
-                            height: 80.0,
-                            width: 80.0,
-                          )
-                        : TextButton.icon(
-                            onPressed: _onPressDone,
-                            label: const Text('DONE',
-                                style: TextStyle(
-                                  fontFamily: 'Futura',
-                                  fontSize: 38,
-                                )),
-                            icon: Text(
-                              String.fromCharCode(Icons.check.codePoint),
+                  ),
+                  const SizedBox(
+                    height: 50.0,
+                  ),
+                  (_isDoneLoading
+                      ? const LoadingSpinner()
+                      : TextButton.icon(
+                          onPressed: _onPressDone,
+                          label: const Text('DONE',
                               style: TextStyle(
-                                  fontSize: 48.0,
-                                  fontFamily: Icons.check.fontFamily,
-                                  fontWeight: FontWeight.w700),
-                            ),
-                          ))
-                  ],
-                ),
+                                fontFamily: 'Futura',
+                                fontSize: 38,
+                              )),
+                          icon: Text(
+                            String.fromCharCode(Icons.check.codePoint),
+                            style: TextStyle(
+                                fontSize: 48.0,
+                                fontFamily: Icons.check.fontFamily,
+                                fontWeight: FontWeight.w700),
+                          ),
+                        ))
+                ],
               ),
       ),
     );

@@ -18,25 +18,27 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ">=2.7.0 <3.0.0"
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
-  googleapis: ^5.0.1
-  googleapis_auth: ^1.1.0
-  flutter_datetime_picker: ^1.5.1
-  google_fonts: ^2.3.0
-  url_launcher: ^6.0.10
-  google_sign_in: ^5.1.0
+  googleapis: ^13.0.0
+  googleapis_auth: ^2.0.0
+  flutter_datetime_picker_plus: ^2.0.0
+  google_fonts: ^6.0.0
+  url_launcher: ^6.3.0
+  google_sign_in: ^6.0.0
   extension_google_sign_in_as_googleapis_auth: ^2.0.4
-  uuid: ^3.0.6
-  flutter_svg: ^1.0.0
-  shared_preferences: ^2.0.7
-  scroll_snap_list: ^0.8.4
+  uuid: ^4.0.0
+  flutter_svg: ^2.0.0
+  shared_preferences: ^2.5.0
+  scroll_snap_list: ^0.9.1
+  path_provider: ^2.1.0
 
 dev_dependencies:
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
 
@@ -56,6 +58,8 @@ flutter:
   assets:
     - assets/app_icon_64x64.png
     - assets/app_icon_256x256.png
+    - assets/app_icon_512x512.png
+    - assets/g_logo.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.

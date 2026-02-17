@@ -16,15 +16,15 @@
 ///         Author:    Dave Gandy
 ///         License:   SIL ()
 ///         Homepage:  http://fortawesome.github.com/Font-Awesome/
-///
+library;
+
 import 'package:flutter/widgets.dart';
 
 class CustomIcons {
   CustomIcons._();
 
   static const _kFontFam = 'CustomIcons';
-  static const String _kFontPkg = null;
 
-  static const IconData circle_thin =
-      IconData(0xf1db, fontFamily: _kFontFam, fontPackage: _kFontPkg);
+  static const IconData circleThin =
+      IconData(0xf1db, fontFamily: _kFontFam);
 }
