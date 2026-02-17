@@ -22,6 +22,16 @@ A Flutter-based productivity app that combines time planning and time tracking â
 3. Configure your Google Cloud project credentials
 4. Run `flutter run`
 
+### Development Setup
+Install the pre-commit hook to run `flutter analyze` before each commit:
+```bash
+bash scripts/setup.sh
+```
+
+## CI
+<!-- TODO: add badge once repo is on GitHub Actions -->
+This project uses GitHub Actions to run lint checks and build verification on every push to `master` and on all pull requests.
+
 ## License
 This project is licensed under the MIT License â€” see the [LICENSE](LICENSE) file for details.
 
