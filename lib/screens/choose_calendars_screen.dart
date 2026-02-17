@@ -1,11 +1,13 @@
 import 'package:daily_planner_app/components/calendar_item.dart';
+import 'package:daily_planner_app/components/info_box.dart';
+import 'package:daily_planner_app/components/primary_button.dart';
+import 'package:daily_planner_app/components/in_app_alert.dart';
 import 'package:daily_planner_app/global.dart';
 import 'package:daily_planner_app/services/google_api_handler.dart';
-import 'package:daily_planner_app/utils/size_config.dart';
+import 'package:daily_planner_app/utils/app_colors.dart';
 import 'package:daily_planner_app/models/calendar.dart';
 import 'package:daily_planner_app/components/loading_spinner.dart';
 import 'package:flutter/material.dart';
-import 'package:scroll_snap_list/scroll_snap_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChooseCalendarsScreen extends StatefulWidget {
@@ -18,7 +20,6 @@ class ChooseCalendarsScreen extends StatefulWidget {
 class _ChooseCalendarsScreenState extends State<ChooseCalendarsScreen> {
   List<CalendarModel> _calendarList = [];
   final List<bool> _selectedCalendarList = [];
-  final List<CalendarItem> _calendarItemList = [];
   bool _isContextLoading = true;
   bool _isDoneLoading = false;
 
@@ -28,20 +29,11 @@ class _ChooseCalendarsScreenState extends State<ChooseCalendarsScreen> {
     _handleGetCalendarList();
   }
 
-  // Get calendar list from API.
   void _handleGetCalendarList() async {
     final GoogleAPIHandler api = GoogleAPIHandler();
     _calendarList = await api.getCalendarList();
-    _generateCalendarItemList();
-  }
 
-  void _generateCalendarItemList() {
-    for (final CalendarModel calendar in _calendarList) {
-      _calendarItemList.add(CalendarItem(
-        calendar: calendar,
-        isSelected: false,
-      ));
-
+    for (final _ in _calendarList) {
       _selectedCalendarList.add(false);
     }
 
@@ -50,79 +42,94 @@ class _ChooseCalendarsScreenState extends State<ChooseCalendarsScreen> {
     });
   }
 
-  void _onPressDone() async {
+  void _onPressSave() async {
+    if (!_selectedCalendarList.contains(true)) {
+      showInAppAlert(message: 'Please select at least 1 calendar.', variant: AlertVariant.danger);
+      return;
+    }
+
     setState(() {
       _isDoneLoading = true;
     });
-    final List<String> stringCalendarList = [];
 
-    int index = 0;
-    for (final bool flag in _selectedCalendarList) {
-      if (flag) {
-        stringCalendarList.add(_calendarList[index].toString());
+    final List<String> stringCalendarList = [];
+    for (int i = 0; i < _selectedCalendarList.length; i++) {
+      if (_selectedCalendarList[i]) {
+        stringCalendarList.add(_calendarList[i].toString());
       }
-      index++;
     }
 
-    // Save selected calendars to shared preferences.
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setStringList('calendarList', stringCalendarList);
+    await prefs.setStringList('calendarList', stringCalendarList);
 
-    // Navigate to home screen.
+    if (!mounted) return;
+
+    showInAppAlert(
+      message: 'Preferences saved.',
+      variant: AlertVariant.success,
+    );
+
+    await Future.delayed(const Duration(milliseconds: 1500));
     navigatorKey.currentState?.pushReplacementNamed('/home');
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
         child: _isContextLoading
-            ? const LoadingSpinner()
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    height: 0.55 * SizeConfig.screenHeight,
-                    child: ScrollSnapList(
-                      onItemFocus: (value) {},
-                      itemSize: 20 + (0.75 * SizeConfig.screenWidth),
-                      itemCount: _calendarList.length,
-                      itemBuilder: (context, index) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: CalendarItem(
+            ? const Center(child: LoadingSpinner())
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 32),
+                    const Text(
+                      'Select Calendars',
+                      style: TextStyle(
+                        fontFamily: 'Futura',
+                        fontSize: 22,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const InfoBox(
+                      message:
+                          'Events and meetings from selected calendars will appear in your daily planner.',
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: _calendarList.length,
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          return CalendarItem(
                             calendar: _calendarList[index],
                             isSelected: _selectedCalendarList[index],
-                            changeSelected: (bool value) {
-                              _selectedCalendarList[index] = value;
+                            onTap: () {
+                              setState(() {
+                                _selectedCalendarList[index] =
+                                    !_selectedCalendarList[index];
+                              });
                             },
-                            key: Key(_calendarList[index].id.toString()),
-                          ),
-                        );
-                      },
+                            key: Key(_calendarList[index].id),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(
-                    height: 50.0,
-                  ),
-                  (_isDoneLoading
-                      ? const LoadingSpinner()
-                      : TextButton.icon(
-                          onPressed: _onPressDone,
-                          label: const Text('DONE',
-                              style: TextStyle(
-                                fontFamily: 'Futura',
-                                fontSize: 38,
-                              )),
-                          icon: Text(
-                            String.fromCharCode(Icons.check.codePoint),
-                            style: TextStyle(
-                                fontSize: 48.0,
-                                fontFamily: Icons.check.fontFamily,
-                                fontWeight: FontWeight.w700),
-                          ),
-                        ))
-                ],
+                    const SizedBox(height: 16),
+                    PrimaryButton(
+                      label: 'Save',
+                      isLoading: _isDoneLoading,
+                      loadingLabel: 'Saving...',
+                      onPressed: _onPressSave,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
       ),
     );
