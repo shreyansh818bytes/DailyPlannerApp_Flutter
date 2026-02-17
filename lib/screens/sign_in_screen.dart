@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:daily_planner_app/components/in_app_alert.dart';
 import 'package:daily_planner_app/global.dart';
 import 'package:daily_planner_app/services/google_api_handler.dart';
 import 'package:daily_planner_app/components/loading_spinner.dart';
@@ -54,11 +55,9 @@ class _SignInHandlerScreenState extends State<SignInHandlerScreen> {
     if (authClient == null) return;
     _api.client = authClient;
 
-    // Show Signed-in Snack Bar
+    // Show Signed-in alert
     final userEmail = _api.currentUser.email;
-    final SnackBar snackBar =
-        SnackBar(content: Text('Signed-in as $userEmail.'));
-    scaffoldMessengerKey.currentState?.showSnackBar(snackBar);
+    showInAppAlert(message: 'Signed in as $userEmail.');
 
     // Navigate to next screen based on sign in type
     if (type == 'auto') {
@@ -80,10 +79,8 @@ class _SignInHandlerScreenState extends State<SignInHandlerScreen> {
       if (user != null) {
         _handleSignedIn('manual');
       } else {
-        // Show Sign-in Failed Snackbar
-        const SnackBar snackbar =
-            SnackBar(content: Text('Couldn\'t sign-in. Please try again.'));
-        scaffoldMessengerKey.currentState?.showSnackBar(snackbar);
+        // Show Sign-in Failed alert
+        showInAppAlert(message: 'Couldn\'t sign in. Please try again.', variant: AlertVariant.danger);
 
         setState(() {
           _isLoading = false;

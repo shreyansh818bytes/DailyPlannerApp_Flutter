@@ -42,9 +42,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
       _getCalendarTaskList();
     } else {
       // Handle Empty Calendar List
-      const SnackBar snackBar =
-          SnackBar(content: Text('Please choose atleast 1 calendar.'));
-      scaffoldMessengerKey.currentState?.showSnackBar(snackBar);
       navigatorKey.currentState?.pushReplacementNamed('/choose_calendar');
     }
   }

@@ -1,94 +1,87 @@
-import 'package:daily_planner_app/components/custom_icons_icons.dart';
-import 'package:daily_planner_app/utils/size_config.dart';
+import 'package:daily_planner_app/utils/app_colors.dart';
 import 'package:daily_planner_app/models/calendar.dart';
 import 'package:flutter/material.dart';
 
-class CalendarItem extends StatefulWidget {
+class CalendarItem extends StatelessWidget {
   final CalendarModel calendar;
   final bool isSelected;
-  final ValueChanged<bool>? changeSelected;
+  final VoidCallback? onTap;
 
-  const CalendarItem(
-      {super.key,
-      required this.calendar,
-      required this.isSelected,
-      this.changeSelected});
-
-  @override
-  State createState() => _CalendarItemState();
-}
-
-class _CalendarItemState extends State<CalendarItem> {
-  bool isSelected = false;
-
-  @override
-  void initState() {
-    super.initState();
-    isSelected = widget.isSelected;
-  }
+  const CalendarItem({
+    super.key,
+    required this.calendar,
+    required this.isSelected,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    String calendarTitle = widget.calendar.title;
-    calendarTitle = calendarTitle.length > 16
-        ? '${calendarTitle.substring(0, 16)}...'
-        : calendarTitle;
+    final calendarColor = Color(calendar.colorInt);
 
-    return InkWell(
-      onTap: () {
-        setState(() {
-          isSelected = !isSelected;
-          widget.changeSelected?.call(isSelected);
-        });
-      },
+    return GestureDetector(
+      onTap: onTap,
       child: Container(
-        width: SizeConfig.screenWidth * 0.75,
         decoration: BoxDecoration(
-            color: Color(widget.calendar.colorInt),
-            borderRadius: const BorderRadius.all(Radius.circular(28))),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                constraints: const BoxConstraints(minHeight: 75),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? calendarColor : Colors.grey.shade200,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 56,
+              decoration: BoxDecoration(
+                color: calendarColor,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  bottomLeft: Radius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      flex: 4,
-                      child: Text(calendarTitle,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontFamily: 'Futura',
-                            fontSize: 30,
-                          )),
+                    Text(
+                      calendar.title,
+                      style: const TextStyle(
+                        fontFamily: 'Futura',
+                        fontSize: 15,
+                        color: AppColors.primary,
+                      ),
                     ),
-                    Flexible(
-                      child: isSelected
-                          ? const Icon(
-                              Icons.check_circle,
-                              color: Colors.white,
-                              size: 44.0,
-                            )
-                          : const Icon(CustomIcons.circleThin,
-                              color: Colors.white, size: 44.0),
-                    )
+                    if (calendar.description.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        calendar.description,
+                        style: const TextStyle(
+                          fontFamily: 'FuturaLight',
+                          fontSize: 13,
+                          color: AppColors.subtitleText,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ],
                 ),
               ),
-              Flexible(
-                child: Text(widget.calendar.description,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontFamily: 'FuturaLight',
-                      fontSize: 24,
-                    )),
-              )
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Icon(
+                isSelected ? Icons.check_circle : Icons.circle_outlined,
+                color: isSelected ? calendarColor : Colors.grey.shade400,
+                size: 24,
+              ),
+            ),
+          ],
         ),
       ),
     );
